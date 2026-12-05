@@ -3,7 +3,7 @@
 Grafo interactivo de referencias cruzadas de la Biblia, en español, con el texto de la
 **Reina-Valera 1909** (dominio público).
 
-**En línea:** <https://luisxxor.github.io/red-referencias-biblicas/>
+**En línea:** <https://luisportillo.com/red-referencias-biblicas/>
 
 - **Vista general:** diagrama de arcos animado con los 1189 capítulos, de Génesis a Apocalipsis;
   cada arco une dos capítulos que se citan entre sí.
