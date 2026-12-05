@@ -228,14 +228,24 @@ for ($k = 0; $k -lt $n; $k++) {
 
 # ---------------- Capitulos ----------------
 function GIdx([int]$id) { $gOff[[int]($id / 1000000)] + [int](($id % 1000000) / 1000) - 1 }
+# Umbrales de votos: para cada par se guarda cuantas refs tienen votos >= cada umbral.
+$VT = @(1,2,3,4,5,6,8,10,15,20,30,50,100)
+$nT = $VT.Count
+$refsByMin = New-Object 'long[]' $nT
+$linksByMin = New-Object 'long[]' $nT
 $pairCnt = New-Object 'System.Collections.Generic.Dictionary[long,int]'
 $pairSum = New-Object 'System.Collections.Generic.Dictionary[long,long]'
+$pairT = New-Object 'System.Collections.Generic.Dictionary[long,int[]]'
 for ($i = 0; $i -lt $n; $i++) {
+  $v = $recVotes[$i]
+  for ($j = 0; $j -lt $nT; $j++) { if ($v -ge $VT[$j]) { $refsByMin[$j]++ } else { break } }
   $g1 = GIdx $recFrom[$i]; $g2 = GIdx $recTo[$i]
   if ($g1 -eq $g2) { continue }
   if ($g1 -gt $g2) { $t = $g1; $g1 = $g2; $g2 = $t }
   $key = [long]$g1 * 2048 + $g2
-  if ($pairCnt.ContainsKey($key)) { $pairCnt[$key]++; $pairSum[$key] += $recVotes[$i] } else { $pairCnt[$key] = 1; $pairSum[$key] = $recVotes[$i] }
+  if ($pairCnt.ContainsKey($key)) { $pairCnt[$key]++; $pairSum[$key] += $v } else { $pairCnt[$key] = 1; $pairSum[$key] = $v; $pairT[$key] = New-Object 'int[]' $nT }
+  $arr = $pairT[$key]
+  for ($j = 0; $j -lt $nT; $j++) { if ($v -ge $VT[$j]) { $arr[$j]++ } else { break } }
 }
 $pk = New-Object 'long[]' $pairCnt.Count
 $pairCnt.Keys.CopyTo($pk, 0)
@@ -245,7 +255,14 @@ $sbC = New-Object System.Text.StringBuilder
 $first = $true
 foreach ($key in $pk) {
   if (-not $first) { [void]$sbC.Append(",`n") }; $first = $false
-  [void]$sbC.Append("[$([long][Math]::Floor($key / 2048)),$($key % 2048),$($pairCnt[$key]),$($pairSum[$key])]")
+  # [gFrom, gTo, count(votos>=1), sumVotes, count(votos>=T[1]), count(votos>=T[2]), ...] sin ceros finales
+  $arr = $pairT[$key]
+  $last = 0
+  for ($j = 1; $j -lt $nT; $j++) { if ($arr[$j] -gt 0) { $last = $j; $linksByMin[$j]++ } }
+  $linksByMin[0]++
+  $extra = ''
+  for ($j = 1; $j -le $last; $j++) { $extra += ',' + $arr[$j] }
+  [void]$sbC.Append("[$([long][Math]::Floor($key / 2048)),$($key % 2048),$($pairCnt[$key]),$($pairSum[$key])$extra]")
 }
 [void]$sbC.Append("`n]`n")
 [IO.File]::WriteAllText((Join-Path $OutDir 'chapters.json'), $sbC.ToString(), $utf8)
@@ -254,7 +271,9 @@ foreach ($key in $pk) {
 $meta = '{"text":{"name":"Reina-Valera 1909","license":"Dominio público","source":' + (JStr $TextSource) + '},' +
   '"refs":{"name":"OpenBible.info Cross References","license":"CC BY","source":"https://www.openbible.info/labs/cross-references/","note":"Derivado del Treasury of Scripture Knowledge"},' +
   '"minVotes":' + $MinVotes + ',"refsTotal":' + $refsTotal + ',"refsIncluded":' + $included + ',"refsDropped":' + $dropped +
-  ',"chapterLinks":' + $pk.Count + ',"generated":"' + (Get-Date -Format 'yyyy-MM-dd') + '"}'
+  ',"chapterLinks":' + $pk.Count + ',"refsValid":' + $n +
+  ',"voteThresholds":[' + ($VT -join ',') + '],"refsByMinVotes":[' + ($refsByMin -join ',') + '],"linksByMinVotes":[' + ($linksByMin -join ',') + ']' +
+  ',"generated":"' + (Get-Date -Format 'yyyy-MM-dd') + '"}'
 [IO.File]::WriteAllText((Join-Path $OutDir 'meta.json'), $meta, $utf8)
 Write-Host "included=$included chapterLinks=$($pk.Count) verses=$($verseSet.Count) chapters=$tot"
 if ($unknown.Count -gt 0) { Write-Host "Ejemplos con libro desconocido:"; $unknown.Keys | Select-Object -First 5 }
