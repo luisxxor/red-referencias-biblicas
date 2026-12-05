@@ -141,6 +141,15 @@ select,input[type=search]{min-height:44px;font-size:16px;padding:0 12px;border:1
 .results .note{color:var(--muted);width:100%}
 .vbtn{min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);background:transparent;border-radius:10px;cursor:pointer}
 .vbtn:hover{border-color:var(--accent)}
+.vgrid{display:flex;flex-wrap:wrap;gap:6px}
+.vgrid .vbtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:50px;padding:4px 8px;line-height:1.1;color:var(--ink);background:color-mix(in srgb,var(--accent) calc(var(--h,0) * 30%),transparent)}
+.vgrid .vn{font-weight:600}
+.vgrid .vc{font-size:.7rem;color:var(--muted)}
+.vgrid .vbtn.zero{opacity:.5}
+.pickNote{margin:4px 0 10px}
+.pfilt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:.85rem;color:var(--muted)}
+.pfilt[hidden]{display:none}
+.pfilt .btn{min-height:32px;padding:0 12px;font-size:.85rem}
 .hit{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
 .hit b{font-weight:600}.hit span{font-family:var(--serif);font-size:1.05rem;color:var(--muted)}
 .explorer{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
@@ -349,6 +358,7 @@ footer a{color:var(--accent)}
         <nav class="trail" id="crumbs" aria-label="Recorrido de versículos" hidden></nav>
         <h3 id="pTitle"></h3>
         <p class="verse" id="pText"></p>
+        <p class="pfilt" id="pFilt" hidden></p>
         <div class="pcard" id="pSel" hidden>
           <h4 id="selTitle" style="margin:0"></h4>
           <p class="verse" id="selText"></p>
@@ -620,7 +630,7 @@ function refilter() {
   updateLede({ refs, links: vis.length, mv, filtered });
   if (OV.updControls) OV.updControls();
   if (OV.selG >= 0) { OV.actKey = ''; setAct(true); updSel(); }
-  OV.actKey = ''; setAct(true);
+  OV.actKey = ''; setAct(true); refreshExplorer();
 }
 function buildControls() {
   /* Dos filas por testamento: interruptor general + sus géneros en orden canónico. Clic alterna; doble clic (o Alt+clic) deja solo ese género. */
@@ -674,7 +684,7 @@ function updateLede(s) {
   const nums = [el('span', 'num'), el('span', 'num')];
   p.replaceChildren(`Cada arco une dos capítulos que se citan entre sí: ${fmt(S.nCh)} capítulos · `, nums[0], ' referencias · ', nums[1],
     ` conexiones entre capítulos${s.filtered ? ' con los filtros actuales' : ''} (≥ ${s.mv} ${s.mv === 1 ? 'voto' : 'votos'}). Toca un libro o un capítulo para ver sus hilos.`);
-  const now = $('#vInfoNow'); if (now) now.textContent = `Con el mínimo en ${s.mv} ${s.mv === 1 ? 'voto' : 'votos'} se muestran ${fmt(s.refs)} referencias. Bájalo para ver más conexiones o súbelo para quedarte con las más sólidas. El explorador de versículos muestra las referencias con 4 votos o más.`;
+  const now = $('#vInfoNow'); if (now) now.textContent = `Con el mínimo en ${s.mv} ${s.mv === 1 ? 'voto' : 'votos'} se muestran ${fmt(s.refs)} referencias. Bájalo para ver más conexiones o súbelo para quedarte con las más sólidas. El explorador de versículos aplica el mismo mínimo y los mismos filtros, pero sus datos empiezan en 4 votos: por debajo de 4 muestra lo mismo que con 4.`;
   cancelAnimationFrame(LEDE.raf); LEDE.shown = true;
   const step = tm => { const k = dur ? Math.min(1, (tm - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
     LEDE.refs = Math.round(from.refs + (s.refs - from.refs) * e); LEDE.links = Math.round(from.links + (s.links - from.links) * e);
@@ -992,6 +1002,28 @@ function refsOf(id) {
   (S.out.get(id) || []).forEach(r => add(r[1], r[2], r[3], 'out')); (S.inn.get(id) || []).forEach(r => add(r[0], 0, r[3], 'in'));
   return [...m.values()].sort((a, b) => b.votes - a.votes);
 }
+/* Los filtros del panorama también valen para el explorador: mínimo de votos, géneros visibles y «solo AT ↔ NT»
+   (el género y el testamento se miran en el versículo de destino). Los datos del explorador traen solo refs con ≥ 4 votos. */
+function fMin() { return OV.VT ? Math.max(4, OV.VT[Math.min(OV.vk, OV.VT.length - 1)]) : 4; }
+function fActive() { return fMin() > 4 || OV.cross || OV.gOn.some(x => !x); }
+function refsF(id) {
+  const all = refsOf(id); if (!fActive()) return all;
+  const mv = fMin(), t0 = S.books[split(id)[0] - 1].t;
+  return all.filter(r => { const bk = S.books[split(r.to)[0] - 1]; return r.votes >= mv && OV.gOn[bk.gi] && (!OV.cross || bk.t !== t0); });
+}
+function filterDesc() {
+  const p = [], off = OV.gOn.filter(x => !x).length; if (fMin() > 4) p.push(`≥ ${fMin()} votos`);
+  if (off) p.push(`${GENRES.length - off} de ${GENRES.length} géneros`); if (OV.cross) p.push('solo AT ↔ NT'); return p.join(' · ');
+}
+/* Al cambiar un filtro: rehace el grafo del versículo abierto y los contadores del selector de versículos. */
+function refreshExplorer() {
+  clearTimeout(refreshExplorer.t);
+  refreshExplorer.t = setTimeout(() => {
+    if (!G.ready || !S.refsReady) return;
+    if (G.cur && !$('#panel').hidden) openVerse(G.cur, { hash: false });
+    pickCounts();
+  }, 180);
+}
 function mkNode(r, depth, par) {
   const [b] = split(r.to), bk = S.books[b - 1], p = par || { x: 0, y: 0 };
   return { key: r.key, vid: r.to, end: r.end, bi: bk.i, gi: bk.gi, votes: r.votes, dir: r.dir, depth, label: refLabel(r.to, r.end), x: p.x + (Math.random() - .5) * 20, y: p.y + (Math.random() - .5) * 20, r: 8 };
@@ -1022,9 +1054,9 @@ function openVerse(id, o = {}) {
   const prev = G.nm.get('' + id), sx = prev ? prev.x : 0, sy = prev ? prev.y : 0;
   G.oldNm = G.nm; if (G.glide) G.glide.stop();
   const center = mkNode({ key: '' + id, to: id, end: 0, votes: 1, dir: 'out' }, 0); center.x = sx; center.y = sy; center.fx = sx; center.fy = sy;
-  G.nodes = [center]; G.links = []; G.nm = new Map([[center.key, center]]); G.lk = new Set(); G.list = refsOf(id); G.center = center;
+  G.nodes = [center]; G.links = []; G.nm = new Map([[center.key, center]]); G.lk = new Set(); G.list = refsF(id); G.total = refsOf(id).length; G.center = center;
   addRefs(center, G.list.slice(0, G.shown)); G.oldNm = null; $('#gEmpty').hidden = true; $('#gEmptyMsg').textContent = '';
-  if (!G.list.length) { $('#gEmpty').hidden = false; $('#gEmptyMsg').textContent = 'Este versículo no tiene referencias en estos datos.'; $('#examples').replaceChildren(); }
+  if (!G.list.length) { $('#gEmpty').hidden = false; $('#gEmptyMsg').textContent = G.total ? `Ninguna de sus ${fmt(G.total)} referencias pasa los filtros del panorama (${filterDesc()}).` : 'Este versículo no tiene referencias en estos datos.'; $('#examples').replaceChildren(); }
   const emerge = !prev && !RM.matches;
   if (!prev) { G.svg.interrupt(); G.svg.call(G.zoom.transform, d3.zoomIdentity); }
   if (emerge && o.scroll) { const s = G.svg.node(); s.classList.remove('emerge'); void s.getBoundingClientRect(); s.classList.add('emerge'); }
@@ -1107,7 +1139,7 @@ function nodeClick(key) {
 }
 /* Expansión: los hijos brotan desde el nodo pulsado (onda incluida) y luego la cámara encuadra el grafo. */
 function expandNode(n, k, quiet) {
-  const list = refsOf(n.vid).filter(r => !G.nm.has(r.key)).slice(0, k); if (!list.length) { if (!quiet) toast('No hay más referencias para expandir.'); return 0; }
+  const list = refsF(n.vid).filter(r => !G.nm.has(r.key)).slice(0, k); if (!list.length) { if (!quiet) toast('No hay más referencias para expandir.'); return 0; }
   n.fx = n.x; n.fy = n.y; addRefs(n, list); ripple(n, true); gUpdate({ alpha: .35 }); setTimeout(() => { if (n.depth) { n.fx = null; n.fy = null; } }, 300);
   if (!quiet) scheduleFit(() => G.nodes, 900);
   return list.length;
@@ -1132,6 +1164,8 @@ function renderPanel(open) {
   const p = $('#panel'), id = G.cur; p.hidden = false; document.body.classList.add('has-sheet');
   if (open) { p.classList.add('open'); $('#sheetBtn').setAttribute('aria-expanded', 'true'); }
   $('#pTitle').textContent = refLabel(id); $('#sheetTitle').textContent = refLabel(id); setText($('#pText'), { vid: id, end: 0 }); $('#pSel').hidden = true;
+  const pf = $('#pFilt'); pf.hidden = !fActive();
+  if (!pf.hidden) { const x = el('button', 'btn sm', 'Quitar filtros'); x.type = 'button'; x.onclick = () => $('#fReset').click(); pf.replaceChildren(el('span', '', `Con los filtros del panorama (${filterDesc()}): ${fmt(G.list.length)} de ${fmt(G.total || 0)} referencias.`), x); }
   /* Recorrido: solo aparece cuando visitaste más de un versículo; tocar uno anterior vuelve a él (el navegador sigue teniendo su propio "atrás"). */
   const cr = $('#crumbs'); cr.replaceChildren(); cr.hidden = G.hist.length < 2;
   if (!cr.hidden) {
@@ -1179,9 +1213,31 @@ function showChapters(bk) {
 function showPicker(bk, c) {
   const r = $('#results'); r.replaceChildren();
   const prev = c > 1 ? [`${bk.abbr} ${c - 1}`, () => setHash(`${bk.osis}-${c - 1}`, true)] : null, next = c < bk.ch.length ? [`${bk.abbr} ${c + 1}`, () => setHash(`${bk.osis}-${c + 1}`, true)] : null;
-  rhead(r, `${bk.name} ${c}: elige un versículo.`, prev, next);
-  for (let v = 1; v <= bk.ch[c - 1]; v++) { const b = el('button', 'vbtn', v); b.type = 'button'; b.setAttribute('aria-label', `${bk.name} ${c}:${v}`); b.style.setProperty('--i', Math.min(v, 40)); b.onclick = () => { r.replaceChildren(); setHash(`${bk.osis}-${c}-${v}`, true); }; r.appendChild(b); }
-  ensureText(bk.b).then(t => { r.querySelectorAll('.vbtn').forEach((b, i) => { const s = t && t[c - 1] && t[c - 1][i]; if (s) b.title = s; }); });
+  rhead(r, `${bk.name} ${c}: elige un versículo. El número pequeño indica cuántas referencias tiene.`, prev, next);
+  const ln = el('p', 'note pickNote'); r.appendChild(ln);
+  const grid = el('div', 'vgrid'); grid.dataset.b = bk.b; grid.dataset.c = c; r.appendChild(grid);
+  for (let v = 1; v <= bk.ch[c - 1]; v++) {
+    const b = el('button', 'vbtn'); b.type = 'button'; b.dataset.v = v; b.append(el('span', 'vn', v), el('small', 'vc', ''));
+    b.style.setProperty('--i', Math.min(v, 40)); b.onclick = () => { r.replaceChildren(); setHash(`${bk.osis}-${c}-${v}`, true); }; grid.appendChild(b);
+  }
+  if (S.refsReady) pickCounts();
+  else ensureText(bk.b).then(t => { grid.querySelectorAll('.vbtn').forEach((b, i) => { const s = t && t[c - 1] && t[c - 1][i]; if (s) b.title = s; }); });
+}
+/* Contadores del selector: referencias de cada versículo con los filtros actuales; el fondo se tiñe según cuántas tiene. */
+function pickCounts() {
+  const grid = $('#results .vgrid'); if (!grid || !S.refsReady) return;
+  const b = +grid.dataset.b, c = +grid.dataset.c, bk = S.books[b - 1], btns = [...grid.querySelectorAll('.vbtn')];
+  const ns = btns.map(x => refsF(vid(b, c, +x.dataset.v)).length), mx = Math.max(1, ...ns), tot = ns.reduce((a, n) => a + n, 0);
+  btns.forEach((x, i) => {
+    const n = ns[i], v = x.dataset.v; x.querySelector('.vc').textContent = fmt(n); x.classList.toggle('zero', !n);
+    x.style.setProperty('--h', (Math.sqrt(n / mx)).toFixed(3));
+    x.setAttribute('aria-label', `${bk.name} ${c}:${v}, ${n} ${n === 1 ? 'referencia' : 'referencias'}`);
+    x.title = `${bk.abbr} ${c}:${v} · ${fmt(n)} ${n === 1 ? 'referencia' : 'referencias'}`;
+  });
+  const top = ns.indexOf(Math.max(...ns));
+  $('#results .pickNote').textContent = `${fmt(tot)} referencias en ${btns.length} versículos${fActive() ? ` (filtros: ${filterDesc()})` : ' (≥ 4 votos)'}` + (ns[top] ? ` · el más conectado: ${c}:${top + 1} (${fmt(ns[top])})` : '');
+  if (OV.selG >= 0 && !OV.selV) $('#selInfo').textContent = `${fmt(tot)} referencias en sus versículos · elige uno`;
+  ensureText(b).then(t => btns.forEach((x, i) => { const s = t && t[c - 1] && t[c - 1][i]; if (s) x.title += '\n' + s; }));
 }
 /* ---------- selección actual: barra fija y limpiar ---------- */
 function updSel() {
@@ -1190,9 +1246,9 @@ function updSel() {
   const bk = S.books[S.chBook[OV.selG]], c = S.chNum[OV.selG];
   $('#selDot').style.background = `var(--g${bk.gi})`;
   if (OV.selV) {
-    const nArcs = OV.vArcs || 0, n = G.cur === OV.selV ? G.list.length : refsOf(OV.selV).length;
+    const nArcs = OV.vArcs || 0, n = refsF(OV.selV).length, tot = refsOf(OV.selV).length;
     $('#selLab').textContent = refLabel(OV.selV);
-    $('#selInfo').textContent = `${fmt(n)} referencias (≥ 4 votos) · ${fmt(nArcs)} arcos en el panorama`;
+    $('#selInfo').textContent = `${fActive() ? `${fmt(n)} de ${fmt(tot)} referencias con filtros` : `${fmt(n)} referencias (≥ 4 votos)`} · ${fmt(nArcs)} arcos en el panorama`;
   } else { $('#selLab').textContent = `${bk.name} ${c}`; $('#selInfo').textContent = 'Capítulo seleccionado · elige un versículo'; }
   bar.hidden = false;
 }
