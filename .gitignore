@@ -1,0 +1,11 @@
+# Fuentes descargadas para regenerar datos
+*.zip
+cross_references.txt
+*.usfm
+
+# Sistema / editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.claude/
