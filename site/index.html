@@ -70,6 +70,15 @@ button,input,select{font:inherit;color:inherit}
 .btn.zb{min-width:44px;padding:0;font-size:1.3rem;line-height:1}
 .zhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.95rem;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
 .zhint.on{opacity:1}
+.tourcap{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:8px;max-width:calc(100% - 200px);min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap;overflow:hidden;animation:tcIn .4s ease-out}
+.tourcap[hidden]{display:none}
+.tourcap:hover,.tourcap:focus-visible{border-color:var(--ink)}
+.tourcap .k{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tourcap .n,.tourcap .go{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.tourcap .go{color:var(--ink)}
+@keyframes tcIn{from{opacity:0;transform:translateY(-6px)}}
+@media (max-width:600px){.tourcap{max-width:calc(100% - 170px);padding:0 10px}.tourcap .n,.tourcap .go{display:none}}
+@media (prefers-reduced-motion:reduce){.tourcap{animation:none}}
 .mini{position:relative;height:30px;margin-top:10px;border-radius:6px;overflow:hidden;cursor:pointer;touch-action:pan-y;background:var(--panel);user-select:none;-webkit-user-select:none}
 .mini canvas{display:block;width:100%;height:100%}
 .mwin{position:absolute;top:0;bottom:0;left:0;width:100%;min-width:6px;border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 0 0 3000px color-mix(in srgb,var(--bg) 58%,transparent);pointer-events:none}
@@ -276,6 +285,7 @@ footer a{color:var(--accent)}
       <div class="tip" id="tip" role="status"></div>
       <div class="zoomui" role="group" aria-label="Zoom del panorama"><button class="btn zb" id="zOut" type="button" aria-label="Alejar" title="Alejar (−)">−</button><button class="btn zb" id="zIn" type="button" aria-label="Acercar" title="Acercar (+)">+</button><button class="btn" id="zAll" type="button" title="Ver todo (Esc)">Ver todo</button></div>
       <div class="zhint" id="ovHint" aria-hidden="true"></div>
+      <button class="tourcap" id="tourCap" type="button" hidden title="Abrir este capítulo"><span class="k">Paseo</span><b></b><span class="n"></span><span class="go" aria-hidden="true">Abrir →</span></button>
       <div class="loader" id="loader" role="status">
         <p id="loadMsg">Cargando la Biblia y sus referencias…</p>
         <div class="bar"><i id="barFill"></i></div>
@@ -444,7 +454,7 @@ const NB = 40, FULL = { v0: -.2, v1: 1221.7 }, FSPAN = FULL.v1 - FULL.v0, MINSPA
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeOut = t => 1 - Math.pow(1 - t, 3);
 const same = (a, b) => !!a && !!b && Math.abs(a.v0 - b.v0) < 1e-7 && Math.abs(a.v1 - b.v1) < 1e-7;
-const OV = { view: { ...FULL }, tgt: { ...FULL }, anim: null, tau: 70, hl: 0, hlT: 0, grow: 1, growT0: 0, partT0: -1e9, hover: null, focus: -1, selG: -1, gOn: GENRES.map(() => true), cross: false, pct: 0, actKey: '', hlList: [], conn: null, src: null,
+const OV = { view: { ...FULL }, tgt: { ...FULL }, anim: null, tau: 70, hl: 0, hlT: 0, grow: 1, growT0: 0, partT0: -1e9, hover: null, focus: -1, selG: -1, tourG: -1, actTour: false, gOn: GENRES.map(() => true), cross: false, pct: 0, actKey: '', hlList: [], conn: null, src: null,
   fa: 0, xf: 1, liveN: 2500, chunk: 2500, maskVer: 0, themeVer: 0, lastMove: 0, onscreen: true, ptr: new Map(), drag: null, pinch: null, mdrag: null, lastTap: null, supp: 0, uiKey: '', winKey: '',
   A: { ok: false }, B: { ok: false }, P: { ok: false }, H: { key: '' }, build: null, ready: false, last: 0, raf: 0, tw: new Map() };
 function ovInit() {
@@ -468,7 +478,7 @@ function ovInit() {
   if (window.IntersectionObserver) new IntersectionObserver(es => { OV.onscreen = es[es.length - 1].isIntersecting; if (OV.onscreen) wake(); }).observe(OV.stage);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { OV.tw.clear(); paint(); });
   try { ovGestures(); } catch (e) { console.error(e); }
-  OV.ready = true; startBuild(true);
+  OV.ready = true; startBuild(true); tourInit();
 }
 function ovGestures() {
   const cv = OV.cv, mini = OV.mini;
@@ -586,7 +596,12 @@ function setBucketColors() {
   OV.cHi = Array.from({ length: NB }, (_, k) => bucketHsl(k, OV.dark ? .6 : .75));
   OV.themeVer++; OV.H.key = '';
 }
-function alphaFor(n, v) { const z = v ? FSPAN / (v.v1 - v.v0) : 1, damp = Math.max(.3, Math.min(1, 1.6 * Math.pow(z, -.4))); return Math.min(.9, Math.max(.035, Math.min(.5, 18 / Math.sqrt(Math.max(n, 1)))) * (OV.dark ? 1 : 1.35)) * damp; }
+/* Opacidad de la capa completa según cuántos arcos se ven. En tema oscuro los arcos se suman ('lighter'): con decenas de miles
+   superpuestos el centro se quemaba a blanco, así que el numerador y el mínimo son mucho menores que en el tema claro. */
+function alphaFor(n, v) {
+  const z = v ? FSPAN / (v.v1 - v.v0) : 1, damp = Math.max(.3, Math.min(1, 1.6 * Math.pow(z, -.4))), r = Math.sqrt(Math.max(n, 1));
+  return (OV.dark ? Math.max(.012, Math.min(.5, 6.5 / r)) : Math.min(.9, Math.max(.035, Math.min(.5, 18 / r)) * 1.35)) * damp;
+}
 function refilter() {
   const N = OV.N, nT = OV.VT.length, vk = Math.min(OV.vk, nT - 1), mv = OV.VT[vk];
   const mask = new Uint8Array(N), vis = [], gOf = g => S.books[S.chBook[g]].gi, tOf = g => S.books[S.chBook[g]].t;
@@ -771,7 +786,7 @@ function paint(now) {
   const L = OV.L; if (!L || !OV.col) return; now = now || performance.now();
   const ctx = OV.ctx, dpr = OV.dpr, v = OV.view, span = v.v1 - v.v0, col = OV.col, conn = OV.conn, hl = OV.hl, A = OV.A, P = OV.P;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, L.W, L.H);
-  const base = 1 - .85 * hl, vA = A.ok && same(A.view, v), still = !OV.anim && same(v, OV.tgt) && !OV.pinch && !OV.mdrag && !(OV.drag && OV.drag.moved);
+  const base = 1 - (OV.actTour ? .55 : .85) * hl, vA = A.ok && same(A.view, v), still = !OV.anim && same(v, OV.tgt) && !OV.pinch && !OV.mdrag && !(OV.drag && OV.drag.moved);
   if (OV.showWork) blit(ctx, OV.B, base, v);
   else {
     if (vA) { const xp = OV.xf < 1 && P.ok && same(P.view, v); if (xp) blit(ctx, P, base * (1 - OV.xf), v); blit(ctx, A, base * OV.fa * (xp ? OV.xf : 1), v); }
@@ -828,6 +843,14 @@ function paint(now) {
       ctx.fillStyle = col.ink; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(px, py, tw, ph, 12); else ctx.rect(px, py, tw, ph); ctx.fill();
       ctx.fillStyle = col.bg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, px + tw / 2, py + ph / 2 + 1); ctx.textAlign = 'start';
     }
+  } else if (OV.actTour && OV.tourG >= 0 && hl > .02) {
+    /* Paseo: etiqueta tenue (contorno, sin relleno) para no confundirla con una selección. */
+    const g = OV.tourG, x = Xu(OV.upos[g]) + sw * .43, bk = S.books[S.chBook[g]], t = `${bk.name} ${S.chNum[g]}`;
+    ctx.globalAlpha = hl; ctx.font = '600 13px "Inter Tight",system-ui,sans-serif';
+    const tw = ctx.measureText(t).width + 18, ph = 24, px = Math.max(4, Math.min(L.W - tw - 4, x - tw / 2)), py = L.y0 - 12 - ph;
+    ctx.strokeStyle = col.ink; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, py + ph); ctx.lineTo(x, L.y0 + L.barMax + 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = col.bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(px, py, tw, ph, 12); else ctx.rect(px, py, tw, ph); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, px + tw / 2, py + ph / 2 + 1); ctx.textAlign = 'start'; ctx.globalAlpha = 1;
   }
   const wk = `${((v.v0 - FULL.v0) / FSPAN * 100).toFixed(3)}|${(span / FSPAN * 100).toFixed(3)}`;
   if (wk !== OV.winKey && OV.mwin) { OV.winKey = wk; const [l, w] = wk.split('|'); OV.mwin.style.left = l + '%'; OV.mwin.style.width = w + '%'; }
@@ -877,8 +900,8 @@ function setHover(l) {
 }
 function moveTip(l) { const tip = OV.tip, L = OV.L; tip.style.left = Math.max(4, Math.min(L.W - tip.offsetWidth - 4, l.x + 14)) + 'px'; tip.style.top = Math.max(4, Math.min(L.H - tip.offsetHeight - 4, l.y - 10)) + 'px'; }
 function setAct(keepGrow) {
-  const h = OV.hover; let a = h ? { type: h.type, id: h.id } : OV.focus >= 0 ? { type: 'book', id: OV.focus } : OV.selV && OV.selG >= 0 && S.refsReady ? { type: 'verse', id: OV.selV } : OV.selG >= 0 ? { type: 'chapter', id: OV.selG } : null;
-  const key = a ? a.type + a.id : ''; if (key === OV.actKey) return; OV.actKey = key; OV.hlT = a ? 1 : 0; OV.H.key = '';
+  const h = OV.hover; let a = h ? { type: h.type, id: h.id } : OV.focus >= 0 ? { type: 'book', id: OV.focus } : OV.selV && OV.selG >= 0 && S.refsReady ? { type: 'verse', id: OV.selV } : OV.selG >= 0 ? { type: 'chapter', id: OV.selG } : OV.tourG >= 0 ? { type: 'chapter', id: OV.tourG, tour: 1 } : null;
+  const key = a ? a.type + a.id : ''; if (a) OV.actTour = !!a.tour; if (key === OV.actKey) return; OV.actKey = key; OV.hlT = a ? 1 : 0; OV.H.key = '';
   if (a) {
     const bk = a.type === 'book' ? S.books[a.id] : null, gs = bk ? Array.from({ length: bk.ch.length }, (_, k) => bk.g0 + k) : a.type === 'verse' ? [OV.selG] : [a.id], seen = new Set(), list = [];
     /* Versículo: solo los arcos de su capítulo hacia los capítulos que cita o que lo citan. */
@@ -907,7 +930,43 @@ function focusBook(bi) {
     [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([ob, n]) => { const b = el('button', 'chip sm', `${S.books[ob].name} (${fmt(n)})`); b.type = 'button'; b.onclick = () => focusBook(ob); fb.appendChild(b); });
     const x = el('button', 'btn', 'Ver todo'); x.type = 'button'; x.onclick = () => focusBook(-1); fb.appendChild(x); fb.hidden = false;
   }
+  if (bi >= 0) tourStop();
   OV.actKey = ''; setAct(); wake();
+}
+/* ---------- paseo automático ----------
+   Sin nada seleccionado, el panorama va encendiendo capítulos muy citados (los arcos crecen desde el capítulo y corren pulsos
+   de luz), con una pausa entre uno y otro en la que se ve el tapiz completo. Se detiene al interactuar y vuelve tras unos
+   segundos de inactividad. Con «reducir movimiento» no se activa. */
+const TOUR = { list: [['Gen', 1], ['Isa', 53], ['John', 1], ['Ps', 22], ['Rom', 8], ['Exod', 20], ['Matt', 5], ['Gen', 3], ['Heb', 11], ['Isa', 40], ['John', 3], ['Deut', 6],
+  ['Ps', 110], ['Matt', 26], ['Gen', 12], ['Jer', 31], ['Rev', 21], ['Exod', 12], ['Dan', 7], ['Lev', 16], ['Isa', 9]], i: 0, t: 0, idle: 0, SHOW: 5200, GAP: 1800, WAIT: 7000 };
+function tourOK() { return OV.ready && OV.selG < 0 && OV.focus < 0 && OV.onscreen && !document.hidden && !RM.matches && isFull(OV.tgt) && !(OV.drag && OV.drag.moved) && !OV.pinch && performance.now() - TOUR.idle > TOUR.WAIT; }
+function tourNext(ms) { clearTimeout(TOUR.t); TOUR.t = setTimeout(tourStep, ms); }
+function tourSet(g) {
+  OV.tourG = g; OV.actKey = ''; setAct(); wake();
+  const cap = $('#tourCap'); if (g < 0) { cap.hidden = true; return; }
+  const bk = S.books[S.chBook[g]], [refs] = degOf([g]);
+  cap.querySelector('b').textContent = `${bk.name} ${S.chNum[g]}`; cap.querySelector('.n').textContent = `${fmt(refs)} referencias`;
+  cap.dataset.h = `${bk.osis}-${S.chNum[g]}`; cap.hidden = false;
+}
+function tourStep() {
+  if (OV.tourG >= 0 && OV.hover && tourOK()) { tourNext(1500); return; }        // el usuario explora con el puntero: mantener
+  if (!tourOK()) { if (OV.tourG >= 0) tourSet(-1); tourNext(2500); return; }
+  if (OV.tourG >= 0) { tourSet(-1); tourNext(TOUR.GAP); return; }                // pausa: tapiz completo
+  for (let k = 0; k < TOUR.list.length; k++) {
+    const [o, c] = TOUR.list[TOUR.i++ % TOUR.list.length], bk = S.byOsis.get(o); if (!bk || c > bk.ch.length) continue;
+    const g = bk.g0 + c - 1; if (!OV.adj[g].some(li => OV.mask[li])) continue;  // sin arcos con los filtros actuales
+    tourSet(g); tourNext(TOUR.SHOW); return;
+  }
+  tourNext(4000);
+}
+function tourStop() { TOUR.idle = performance.now(); if (OV.tourG >= 0) tourSet(-1); tourNext(TOUR.WAIT + 200); }
+function tourInit() {
+  const cap = $('#tourCap');
+  cap.onclick = () => { const h = cap.dataset.h; tourStop(); if (h) setHash(h, true); };
+  const poke = e => { if (e.target && e.target.closest && e.target.closest('#tourCap')) return; tourStop(); };
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, poke, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tourNext(1200); });
+  tourNext(2600);
 }
 
 /* ---------- grafo de versículo (d3-force) ---------- */
@@ -1127,6 +1186,7 @@ function showPicker(bk, c) {
 /* ---------- selección actual: barra fija y limpiar ---------- */
 function updSel() {
   const bar = $('#selbar'); if (OV.selG < 0) { bar.hidden = true; return; }
+  tourStop();
   const bk = S.books[S.chBook[OV.selG]], c = S.chNum[OV.selG];
   $('#selDot').style.background = `var(--g${bk.gi})`;
   if (OV.selV) {
