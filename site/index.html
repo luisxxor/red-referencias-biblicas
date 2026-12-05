@@ -168,9 +168,7 @@ select,input[type=search]{min-height:44px;font-size:16px;padding:0 12px;border:1
 .panel[hidden]{display:none}
 .sheet-handle{display:none}
 .panel-body{padding:16px}
-.crumbs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.crumbs .btn{min-height:44px;padding:0 12px;font-size:.9rem}
-.crumbs [aria-current]{border-color:var(--accent)}
+.trail[hidden]{display:none}
 .verse{font-family:var(--serif);font-size:1.22rem;line-height:1.5;margin-top:6px}
 .pcard{margin-top:16px;padding:12px;border:1px solid var(--accent);border-radius:10px}
 .pcard[hidden]{display:none}
@@ -188,7 +186,58 @@ footer{padding-block:22px 40px;color:var(--muted);font-size:.9rem;border-top:1px
 footer a{color:var(--accent)}
 .toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;background:var(--panel);border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-size:.9rem;max-width:520px}
 .toast[hidden]{display:none}
-@media (min-width:900px){.explorer{grid-template-columns:minmax(0,1fr) minmax(320px,400px)}}
+/* barra de selección fija */
+.selbar{position:sticky;top:0;z-index:25;background:color-mix(in srgb,var(--accent) 14%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent);animation:selIn .3s cubic-bezier(.2,.8,.2,1)}
+.selbar[hidden]{display:none}
+.selin{display:flex;align-items:center;gap:10px 14px;min-height:56px;padding-block:6px;flex-wrap:wrap}
+.seldot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.sellab{border:0;background:none;padding:0;font:600 1.08rem var(--sans);color:var(--ink);cursor:pointer;min-height:44px;text-align:left}
+.sellab:hover{text-decoration:underline;text-underline-offset:3px}
+.selinfo{color:var(--muted);font-size:.93rem;flex:1 1 200px}
+.selx{margin-left:auto;background:var(--bg);font-weight:600}
+.selx:hover{border-color:var(--ink)}
+@keyframes selIn{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+/* buscador con sugerencias */
+.combo{position:relative;flex:1}
+.combo input{width:100%}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:22;list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.2);max-height:min(60vh,420px);overflow:auto}
+.sugg[hidden]{display:none}
+.sugg li{display:flex;align-items:baseline;gap:10px;min-height:44px;padding:8px 12px;border-radius:8px;cursor:pointer}
+.sugg li b{font-weight:600;white-space:nowrap}
+.sugg li span{color:var(--muted);font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg li.serif span{font-family:var(--serif);font-size:1.02rem}
+.sugg li[aria-selected=true],.sugg li:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.rhead{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+.rhead .note{width:auto;flex:1}
+.hit mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+/* filtros agrupados */
+.controls{display:grid;gap:14px}
+.filters{display:grid;gap:10px}
+.fgroup{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 12px;align-items:start}
+.gchips{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{justify-content:space-between;width:100%;font-weight:600}
+.tchip[aria-pressed=mixed]{border-style:dashed;color:var(--ink)}
+.chip.g[aria-pressed=true]{background:color-mix(in srgb,var(--sw) 20%,transparent);border-color:var(--sw);color:var(--ink)}
+.chip.g[aria-pressed=false]{color:var(--muted)}
+.chip.g[aria-pressed=false] i{background:transparent;box-shadow:inset 0 0 0 2px var(--sw)}
+.chip.g[aria-pressed=false] .gl{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.crow{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;border:0;background:none;cursor:pointer;font-size:.95rem}
+.switch .knob{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch .knob::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+.switch[aria-checked=true] .knob{background:var(--accent)}
+.switch[aria-checked=true] .knob::after{transform:translateX(16px)}
+#fReset[hidden]{display:none}
+@media (max-width:700px){.fgroup{grid-template-columns:minmax(0,1fr)}.tchip{width:auto;justify-self:start;justify-content:flex-start;gap:12px}}
+@media (max-width:599px){.selin{flex-wrap:nowrap;min-height:52px;gap:10px}.selinfo{display:none}.sellab{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selx{padding:0 12px}}
+/* recorrido */
+.trail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:12px;font-size:.9rem;color:var(--muted)}
+.trail .tl{margin-right:4px}
+.trail button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;font-size:.9rem}
+.trail button:hover{border-color:var(--muted)}
+.trail button[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600;cursor:default}
+.trail .sep{opacity:.6}
+@media (min-width:900px){.explorer{grid-template-columns:minmax(0,1fr) minmax(320px,400px)}.explorer:has(.panel[hidden]){grid-template-columns:minmax(0,1fr)}}
 @media (max-width:599px){
   .explorer{display:block}
   body.has-sheet{padding-bottom:70px}
@@ -202,6 +251,14 @@ footer a{color:var(--accent)}
 </style>
 </head>
 <body>
+<div class="selbar" id="selbar" hidden role="region" aria-label="Selección actual">
+  <div class="wrap selin">
+    <span class="seldot" id="selDot" aria-hidden="true"></span>
+    <button type="button" class="sellab" id="selLab" title="Ir al grafo"></button>
+    <span class="selinfo" id="selInfo"></span>
+    <button type="button" class="btn selx" id="selClear" title="Quitar la selección (Esc)">✕ Limpiar</button>
+  </div>
+</div>
 <div class="wrap">
   <header class="top">
     <div>
@@ -229,7 +286,9 @@ footer a{color:var(--accent)}
     <p class="zhelp"><span class="m">Ctrl + rueda (o pellizca en el panel táctil) para acercar · arrastra para desplazarte · doble clic para ampliar · teclas + − ← → Esc</span><span class="t">Pellizca para acercar · desliza a los lados para desplazarte · doble toque para ampliar</span></p>
     <div class="focusbar" id="focusbar" hidden></div>
     <div class="controls" role="group" aria-label="Filtros del panorama">
-      <div class="chips" id="chips"></div>
+      <div class="filters" id="chips"></div>
+      <div class="crow">
+      <button type="button" class="switch" id="xSwitch" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span>Solo conexiones AT ↔ NT</button>
       <div class="slider" id="vSlider">
         <label for="wt">Votos mínimos</label>
         <input id="wt" type="range" min="0" max="12" step="1" value="3" aria-describedby="wtOut">
@@ -246,6 +305,8 @@ footer a{color:var(--accent)}
       </div>
       <label class="selwrap">Libro <select id="bookSel"><option value="">Todos</option></select></label>
       <div class="ramp-wrap" aria-hidden="true"><span>Capítulos cercanos</span><i id="ramp"></i><span>lejanos</span></div>
+      <button type="button" class="btn" id="fReset" hidden>Restablecer filtros</button>
+      </div>
     </div>
   </div>
 </section>
@@ -254,7 +315,11 @@ footer a{color:var(--accent)}
   <h2 id="hExp">Explorar un versículo</h2>
   <p class="lede">Escribe una referencia como «Juan 3:16», «1 Co 13:4» o «Sal 23», o una palabra del texto.</p>
   <form class="search" id="searchForm" role="search" autocomplete="off">
-    <input type="search" id="q" name="q" placeholder="Juan 3:16" aria-label="Buscar referencia o palabra" enterkeyhint="search">
+    <div class="combo">
+      <input type="search" id="q" name="q" placeholder="Juan 3:16, Sal 23 o una palabra" aria-label="Buscar referencia o palabra" enterkeyhint="search"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" aria-keyshortcuts="/">
+      <ul class="sugg" id="sugg" role="listbox" aria-label="Sugerencias" hidden></ul>
+    </div>
     <button class="btn" type="submit">Buscar</button>
   </form>
   <div class="results" id="results" aria-live="polite"></div>
@@ -271,7 +336,7 @@ footer a{color:var(--accent)}
     <aside class="panel" id="panel" hidden aria-label="Texto y referencias">
       <button class="sheet-handle" id="sheetBtn" type="button" aria-expanded="false"><span id="sheetTitle">Texto y referencias</span><span aria-hidden="true">▴</span></button>
       <div class="panel-body">
-        <div class="crumbs" id="crumbs"></div>
+        <nav class="trail" id="crumbs" aria-label="Recorrido de versículos" hidden></nav>
         <h3 id="pTitle"></h3>
         <p class="verse" id="pText"></p>
         <div class="pcard" id="pSel" hidden>
@@ -538,18 +603,42 @@ function refilter() {
   $('#wtOut').textContent = `≥ ${mv} ${mv === 1 ? 'voto' : 'votos'}`;
   $('#wt').setAttribute('aria-valuetext', `${mv} ${mv === 1 ? 'voto' : 'votos'} como mínimo`);
   updateLede({ refs, links: vis.length, mv, filtered });
+  if (OV.updControls) OV.updControls();
+  if (OV.selG >= 0) { OV.actKey = ''; setAct(true); updSel(); }
   OV.actKey = ''; setAct(true);
 }
 function buildControls() {
-  const chips = $('#chips'), mk = (t, sw) => { const b = el('button', 'chip', t); b.type = 'button'; if (sw) { const i = el('i'); i.style.setProperty('--sw', sw); b.prepend(i); } chips.appendChild(b); return b; };
-  const gen = { AT: [], NT: [] }; S.books.forEach(bk => { const l = gen[bk.t]; if (l && !l.includes(bk.gi)) l.push(bk.gi); });
-  const upd = () => { tChips.forEach(([b, t]) => b.setAttribute('aria-pressed', gen[t].every(g => OV.gOn[g]))); gChips.forEach(([b, g]) => b.setAttribute('aria-pressed', OV.gOn[g])); xb.setAttribute('aria-pressed', OV.cross); };
-  const changed = () => { upd(); refilter(); startBuild(false); };
-  const tChips = ['AT', 'NT'].map(t => { const b = mk(t === 'AT' ? 'Antiguo Testamento' : 'Nuevo Testamento'); b.onclick = () => { const on = !gen[t].every(g => OV.gOn[g]); gen[t].forEach(g => OV.gOn[g] = on); changed(); }; return [b, t]; });
-  const xb = mk('Solo AT↔NT'); xb.onclick = () => { OV.cross = !OV.cross; changed(); };
-  const gChips = GENRES.map((g, i) => { const b = mk(g, `var(--g${i})`); b.onclick = () => { OV.gOn[i] = !OV.gOn[i]; changed(); }; return [b, i]; });
-  upd();
-  let t; $('#wt').oninput = e => { OV.vk = +e.target.value; refilter(); clearTimeout(t); t = setTimeout(() => startBuild(false), 120); };
+  /* Dos filas por testamento: interruptor general + sus géneros en orden canónico. Clic alterna; doble clic (o Alt+clic) deja solo ese género. */
+  const chips = $('#chips'), gen = { AT: [], NT: [] }; S.books.forEach(bk => { const l = gen[bk.t]; if (l && !l.includes(bk.gi)) l.push(bk.gi); });
+  const defVk = Math.max(0, OV.VT.indexOf(4)), xs = $('#xSwitch'), rb = $('#fReset');
+  const tChips = [], gChips = [];
+  const isDefault = () => OV.gOn.every(Boolean) && !OV.cross && OV.vk === defVk;
+  const upd = () => {
+    tChips.forEach(([b, t]) => { const on = gen[t].filter(g => OV.gOn[g]).length; b.setAttribute('aria-pressed', on === gen[t].length ? 'true' : on ? 'mixed' : 'false'); b.lastChild.textContent = `${on}/${gen[t].length}`; });
+    gChips.forEach(([b, g]) => b.setAttribute('aria-pressed', OV.gOn[g]));
+    xs.setAttribute('aria-checked', OV.cross); rb.hidden = isDefault();
+  };
+  let bt; const changed = (slow) => { upd(); refilter(); clearTimeout(bt); bt = setTimeout(() => startBuild(false), slow ? 120 : 0); };
+  const solo = i => { OV.gOn = OV.gOn.map((_, k) => k === i); changed(); };
+  [['AT', 'Antiguo Testamento'], ['NT', 'Nuevo Testamento']].forEach(([t, name]) => {
+    const row = el('div', 'fgroup'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', name);
+    const tb = el('button', 'chip tchip'); tb.type = 'button'; tb.append(el('span', '', name), el('span', 'small')); tb.lastChild.style.color = 'var(--muted)';
+    tb.onclick = () => { const on = !gen[t].every(g => OV.gOn[g]); gen[t].forEach(g => OV.gOn[g] = on); changed(); };
+    tChips.push([tb, t]);
+    const gw = el('div', 'gchips');
+    gen[t].forEach(i => {
+      const b = el('button', 'chip g'); b.type = 'button'; b.style.setProperty('--sw', `var(--g${i})`); b.append(el('i'), el('span', 'gl', GENRES[i]));
+      b.title = 'Clic: mostrar u ocultar · Doble clic: solo este género';
+      let ct; b.onclick = e => { if (e.altKey) { solo(i); return; } clearTimeout(ct); ct = setTimeout(() => { OV.gOn[i] = !OV.gOn[i]; changed(); }, 230); b._ct = () => clearTimeout(ct); };
+      b.ondblclick = () => { if (b._ct) b._ct(); solo(i); };
+      gChips.push([b, i]); gw.appendChild(b);
+    });
+    row.append(tb, gw); chips.appendChild(row);
+  });
+  xs.onclick = () => { OV.cross = !OV.cross; changed(); };
+  rb.onclick = () => { OV.gOn = OV.gOn.map(() => true); OV.cross = false; OV.vk = defVk; $('#wt').value = defVk; if (OV.focus >= 0) focusBook(-1); changed(); };
+  upd(); OV.updControls = upd;
+  $('#wt').oninput = e => { OV.vk = +e.target.value; changed(true); };
   const pop = $('#vInfo'), pb = $('#vInfoBtn'), setPop = on => {
     pop.hidden = !on; pb.setAttribute('aria-expanded', on); if (!on) return;
     pop.classList.remove('below'); const r = pop.getBoundingClientRect();
@@ -728,7 +817,18 @@ function paint(now) {
     ctx.textAlign = 'start';
   }
   ctx.globalAlpha = 1;
-  if (OV.selG >= 0) { const x = Xu(OV.upos[OV.selG]) + sw * .43; ctx.fillStyle = col.ink; ctx.beginPath(); ctx.moveTo(x - 4, L.y0 + L.barMax + 2); ctx.lineTo(x + 4, L.y0 + L.barMax + 2); ctx.lineTo(x, L.y0 + L.barMax - 5); ctx.fill(); }
+  if (OV.selG >= 0) {
+    /* Marca de selección: línea vertical sobre el capítulo y una etiqueta ("Jn 3:16") sobre el eje. */
+    const x = Xu(OV.upos[OV.selG]) + sw * .43;
+    if (x > -40 && x < L.W + 40) {
+      ctx.strokeStyle = col.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, L.y0 - 10); ctx.lineTo(x, L.y0 + L.barMax + 2); ctx.stroke();
+      ctx.fillStyle = col.ink; ctx.beginPath(); ctx.moveTo(x - 5, L.y0 + L.barMax + 3); ctx.lineTo(x + 5, L.y0 + L.barMax + 3); ctx.lineTo(x, L.y0 + L.barMax - 4); ctx.fill();
+      const bk = S.books[S.chBook[OV.selG]], t = OV.selV ? `${bk.abbr} ${S.chNum[OV.selG]}:${OV.selV % 1000}` : `${bk.abbr} ${S.chNum[OV.selG]}`;
+      ctx.font = '600 13px "Inter Tight",system-ui,sans-serif'; const tw = ctx.measureText(t).width + 16, ph = 24, px = Math.max(4, Math.min(L.W - tw - 4, x - tw / 2)), py = L.y0 - 12 - ph;
+      ctx.fillStyle = col.ink; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(px, py, tw, ph, 12); else ctx.rect(px, py, tw, ph); ctx.fill();
+      ctx.fillStyle = col.bg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, px + tw / 2, py + ph / 2 + 1); ctx.textAlign = 'start';
+    }
+  }
   const wk = `${((v.v0 - FULL.v0) / FSPAN * 100).toFixed(3)}|${(span / FSPAN * 100).toFixed(3)}`;
   if (wk !== OV.winKey && OV.mwin) { OV.winKey = wk; const [l, w] = wk.split('|'); OV.mwin.style.left = l + '%'; OV.mwin.style.width = w + '%'; }
   const uk = `${isFull(OV.tgt)}|${OV.tgt.v1 - OV.tgt.v0 <= MINSPAN + 1e-6}|${OV.focus}`;
@@ -777,11 +877,14 @@ function setHover(l) {
 }
 function moveTip(l) { const tip = OV.tip, L = OV.L; tip.style.left = Math.max(4, Math.min(L.W - tip.offsetWidth - 4, l.x + 14)) + 'px'; tip.style.top = Math.max(4, Math.min(L.H - tip.offsetHeight - 4, l.y - 10)) + 'px'; }
 function setAct(keepGrow) {
-  const h = OV.hover; let a = h ? { type: h.type, id: h.id } : OV.focus >= 0 ? { type: 'book', id: OV.focus } : OV.selG >= 0 ? { type: 'chapter', id: OV.selG } : null;
+  const h = OV.hover; let a = h ? { type: h.type, id: h.id } : OV.focus >= 0 ? { type: 'book', id: OV.focus } : OV.selV && OV.selG >= 0 && S.refsReady ? { type: 'verse', id: OV.selV } : OV.selG >= 0 ? { type: 'chapter', id: OV.selG } : null;
   const key = a ? a.type + a.id : ''; if (key === OV.actKey) return; OV.actKey = key; OV.hlT = a ? 1 : 0; OV.H.key = '';
   if (a) {
-    const bk = a.type === 'book' ? S.books[a.id] : null, gs = bk ? Array.from({ length: bk.ch.length }, (_, k) => bk.g0 + k) : [a.id], seen = new Set(), list = [];
-    for (const g of gs) for (const li of OV.adj[g]) if (OV.mask[li] && !seen.has(li)) { seen.add(li); list.push(li); }
+    const bk = a.type === 'book' ? S.books[a.id] : null, gs = bk ? Array.from({ length: bk.ch.length }, (_, k) => bk.g0 + k) : a.type === 'verse' ? [OV.selG] : [a.id], seen = new Set(), list = [];
+    /* Versículo: solo los arcos de su capítulo hacia los capítulos que cita o que lo citan. */
+    let tg = null; if (a.type === 'verse') { tg = new Set(); for (const r of refsOf(a.id)) { const [b, c] = split(r.to); tg.add(S.books[b - 1].g0 + c - 1); } }
+    for (const g of gs) for (const li of OV.adj[g]) if (OV.mask[li] && !seen.has(li) && (!tg || tg.has(OV.LA[li] === g ? OV.LB[li] : OV.LA[li]))) { seen.add(li); list.push(li); }
+    if (tg) OV.vArcs = list.length;
     list.sort((p, q) => OV.LS[q] - OV.LS[p]); OV.hlList = list.slice(0, 2500);
     const c = new Uint8Array(S.nCh), src = new Uint8Array(S.nCh); gs.forEach(g => { c[g] = 1; src[g] = 1; }); for (const li of list) { c[OV.LA[li]] = 1; c[OV.LB[li]] = 1; } OV.conn = c; OV.src = src;
     if (!keepGrow || OV.grow < 1) { const now = performance.now(); OV.grow = RM.matches ? 1 : 0; OV.growT0 = now; OV.partT0 = now + 750; }
@@ -869,7 +972,7 @@ function openVerse(id, o = {}) {
   if (prev && (sx || sy) && !RM.matches) G.glide = d3.timer(el => { const p = Math.min(1, el / 750), e = d3.easeCubicInOut(p); center.fx = sx * (1 - e); center.fy = sy * (1 - e); if (p >= 1) G.glide.stop(); });
   else { center.fx = center.fy = 0; if (!prev) center.x = center.y = 0; }
   gUpdate({ delay: emerge && o.scroll ? 280 : 0, alpha: .6 }); scheduleFit(() => G.nodes, 950);
-  renderPanel(o.open); OV.selG = S.books[b - 1].g0 + c - 1; setAct(); wake();
+  renderPanel(o.open); OV.selG = S.books[b - 1].g0 + c - 1; OV.selV = id; OV.actKey = ''; setAct(); wake(); updSel();
   if (o.hash !== false) setHash(`${S.books[b - 1].osis}-${c}-${v}`);
   if (o.scroll) $('#explorer').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
 }
@@ -970,9 +1073,19 @@ function renderPanel(open) {
   const p = $('#panel'), id = G.cur; p.hidden = false; document.body.classList.add('has-sheet');
   if (open) { p.classList.add('open'); $('#sheetBtn').setAttribute('aria-expanded', 'true'); }
   $('#pTitle').textContent = refLabel(id); $('#sheetTitle').textContent = refLabel(id); setText($('#pText'), { vid: id, end: 0 }); $('#pSel').hidden = true;
-  const cr = $('#crumbs'); cr.replaceChildren(); const back = el('button', 'btn', 'Atrás'); back.type = 'button'; back.disabled = G.hist.length < 2;
-  back.onclick = () => { const prev = G.hist[G.hist.length - 2]; if (prev) openVerse(prev, { back: true }); }; cr.appendChild(back);
-  G.hist.slice(-4).forEach((h, i, a) => { const b = el('button', 'btn', refLabel(h)); b.type = 'button'; if (i === a.length - 1) b.setAttribute('aria-current', 'true'); else b.onclick = () => { while (G.hist[G.hist.length - 1] !== h) G.hist.pop(); G.hist.pop(); openVerse(h, { open: true }); }; cr.appendChild(b); });
+  /* Recorrido: solo aparece cuando visitaste más de un versículo; tocar uno anterior vuelve a él (el navegador sigue teniendo su propio "atrás"). */
+  const cr = $('#crumbs'); cr.replaceChildren(); cr.hidden = G.hist.length < 2;
+  if (!cr.hidden) {
+    cr.appendChild(el('span', 'tl', 'Recorrido:'));
+    const hs = G.hist.slice(-6), cut = G.hist.length > 6; if (cut) cr.appendChild(el('span', 'sep', '…'));
+    hs.forEach((h, i) => {
+      if (i) cr.appendChild(el('span', 'sep', '›'));
+      const b = el('button', '', refLabel(h)); b.type = 'button';
+      if (i === hs.length - 1) b.setAttribute('aria-current', 'step');
+      else b.onclick = () => { while (G.hist.length && G.hist[G.hist.length - 1] !== h) G.hist.pop(); G.hist.pop(); openVerse(h, { open: true }); };
+      cr.appendChild(b);
+    });
+  }
   const outs = $('#listOut'), ins = $('#listIn'); outs.replaceChildren(); ins.replaceChildren();
   const shown = G.nodes.filter(n => n.depth === 1).sort((a, b) => b.votes - a.votes), books = new Set();
   let no = 0, ni = 0; shown.forEach(n => { const li = mkItem(n); books.add(split(n.vid)[0]); if (n.dir === 'in') { ins.appendChild(li); ni++; } else { outs.appendChild(li); no++; } });
@@ -992,36 +1105,141 @@ function setHash(h, scroll) { if (location.hash.slice(1) === h) { if (scroll) ro
 function route(scroll) {
   const m = location.hash.slice(1).match(/^([A-Za-z0-9]+)(?:-(\d+))?(?:-(\d+))?$/); if (!m) return; const bk = S.byOsis.get(m[1]); if (!bk) return;
   if (m[3]) { if (validVerse(bk.b, +m[2], +m[3])) openVerse(vid(bk.b, +m[2], +m[3]), { hash: false, scroll: scroll !== false }); }
-  else if (m[2] && +m[2] <= bk.ch.length) { OV.selG = bk.g0 + +m[2] - 1; OV.actKey = ''; setAct(); showPicker(bk, +m[2]); if (scroll !== false) $('#explorer').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); }
-  else focusBook(bk.i);
+  else if (m[2] && +m[2] <= bk.ch.length) { OV.selG = bk.g0 + +m[2] - 1; OV.selV = 0; OV.actKey = ''; setAct(); wake(); updSel(); showPicker(bk, +m[2]); if (scroll !== false) $('#explorer').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); }
+  else { focusBook(bk.i); showChapters(bk); if (scroll !== false) $('#explorer').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); }
+}
+function rhead(r, text, prev, next) {
+  const h = el('div', 'rhead'); h.appendChild(el('p', 'note', text));
+  [[prev, '‹ '], [next, ' ›']].forEach(([x, a]) => { if (!x) return; const b = el('button', 'btn', a === '‹ ' ? a + x[0] : x[0] + a); b.type = 'button'; b.onclick = x[1]; h.appendChild(b); });
+  const c = el('button', 'btn', 'Cerrar'); c.type = 'button'; c.onclick = () => r.replaceChildren(); h.appendChild(c); r.appendChild(h);
+}
+function showChapters(bk) {
+  const r = $('#results'); r.replaceChildren(); rhead(r, `${bk.name}: elige un capítulo.`);
+  bk.ch.forEach((_, k) => { const b = el('button', 'vbtn', k + 1); b.type = 'button'; b.setAttribute('aria-label', `${bk.name} ${k + 1}`); b.style.setProperty('--i', Math.min(k, 40)); b.onclick = () => setHash(`${bk.osis}-${k + 1}`, true); r.appendChild(b); });
 }
 function showPicker(bk, c) {
-  const r = $('#results'); r.replaceChildren(el('p', 'note', `${bk.name} ${c}: elige un versículo.`));
+  const r = $('#results'); r.replaceChildren();
+  const prev = c > 1 ? [`${bk.abbr} ${c - 1}`, () => setHash(`${bk.osis}-${c - 1}`, true)] : null, next = c < bk.ch.length ? [`${bk.abbr} ${c + 1}`, () => setHash(`${bk.osis}-${c + 1}`, true)] : null;
+  rhead(r, `${bk.name} ${c}: elige un versículo.`, prev, next);
   for (let v = 1; v <= bk.ch[c - 1]; v++) { const b = el('button', 'vbtn', v); b.type = 'button'; b.setAttribute('aria-label', `${bk.name} ${c}:${v}`); b.style.setProperty('--i', Math.min(v, 40)); b.onclick = () => { r.replaceChildren(); setHash(`${bk.osis}-${c}-${v}`, true); }; r.appendChild(b); }
+  ensureText(bk.b).then(t => { r.querySelectorAll('.vbtn').forEach((b, i) => { const s = t && t[c - 1] && t[c - 1][i]; if (s) b.title = s; }); });
 }
+/* ---------- selección actual: barra fija y limpiar ---------- */
+function updSel() {
+  const bar = $('#selbar'); if (OV.selG < 0) { bar.hidden = true; return; }
+  const bk = S.books[S.chBook[OV.selG]], c = S.chNum[OV.selG];
+  $('#selDot').style.background = `var(--g${bk.gi})`;
+  if (OV.selV) {
+    const nArcs = OV.vArcs || 0, n = G.cur === OV.selV ? G.list.length : refsOf(OV.selV).length;
+    $('#selLab').textContent = refLabel(OV.selV);
+    $('#selInfo').textContent = `${fmt(n)} referencias (≥ 4 votos) · ${fmt(nArcs)} arcos en el panorama`;
+  } else { $('#selLab').textContent = `${bk.name} ${c}`; $('#selInfo').textContent = 'Capítulo seleccionado · elige un versículo'; }
+  bar.hidden = false;
+}
+function clearSel() {
+  if (OV.selG < 0 && !G.cur) return;
+  OV.selG = -1; OV.selV = 0; OV.actKey = ''; if (OV.focus >= 0) focusBook(-1); setAct(); wake();
+  G.cur = null; G.hist = []; G.sel = null; G.hot = null; G.list = []; G.center = null;
+  if (G.ready) { G.nodes = []; G.links = []; G.nm = new Map(); G.lk = new Set(); gUpdate({ alpha: .3 }); G.svg.classed('hasHot', false); }
+  $('#gEmpty').hidden = false; $('#gEmptyMsg').textContent = 'Busca un versículo o toca un ejemplo para ver su red.'; examples();
+  const p = $('#panel'); p.hidden = true; p.classList.remove('open'); document.body.classList.remove('has-sheet');
+  $('#results').replaceChildren(); $('#moreBtn').hidden = true; updSel();
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+}
+$('#selClear').onclick = () => clearSel();
+$('#selLab').onclick = () => (OV.selV ? $('#explorer') : $('#results')).scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented) return; const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  if (e.key === 'Escape' && !typing && t !== OV.cv) clearSel();
+  else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); const q = $('#q'); q.focus({ preventScroll: true }); q.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'center' }); }
+});
+/* Búsqueda por palabra en toda la Biblia: descarga los 66 libros (unos 4 MB, una sola vez) mostrando el avance. */
+let TS = 0;
 async function textSearch(q) {
   const r = $('#results'), words = norm(q).split(/\s+/).filter(w => w.length > 1); if (!words.length) { r.replaceChildren(el('p', 'note', 'Escribe una referencia (Juan 3:16) o una palabra.')); return; }
-  r.replaceChildren(el('p', 'note', 'Buscando en los libros cargados…'));
-  const hits = []; let loaded = 0;
-  for (const [b, t] of S.text) { if (!t.length) continue; loaded++; let nt = S.nText.get(b); if (!nt) S.nText.set(b, nt = t.map(ch => ch.map(norm)));
-    for (let c = 0; c < nt.length && hits.length < 40; c++) for (let v = 0; v < nt[c].length && hits.length < 40; v++) if (words.every(w => nt[c][v].includes(w))) hits.push([vid(b, c + 1, v + 1), t[c][v]]); }
-  r.replaceChildren(); r.appendChild(el('p', 'note', hits.length ? `${hits.length}${hits.length >= 40 ? '+' : ''} resultados en ${loaded} libros cargados.` : `Sin resultados en los ${loaded} libros cargados.`));
-  hits.forEach(([id, tx]) => { const b = el('button', 'hit'); b.type = 'button'; b.append(el('b', '', refLabel(id)), el('br'), el('span', '', tx.length > 160 ? tx.slice(0, 160) + '…' : tx)); b.onclick = () => { r.replaceChildren(); const [bb, c, v] = split(id); setHash(`${S.books[bb - 1].osis}-${c}-${v}`, true); }; r.appendChild(b); });
-  if (loaded < 66) { const b = el('button', 'btn', 'Cargar todos los libros y buscar de nuevo'); b.type = 'button'; b.onclick = async () => { b.disabled = true; let k = 0; await pool(S.books.map(x => x.b), 6, async n => { await ensureText(n); b.textContent = `Cargando ${++k} de 66…`; }); textSearch(q); }; r.appendChild(b); }
+  const my = ++TS, need = S.books.filter(bk => !S.text.has(bk.b));
+  if (need.length) {
+    const note = el('p', 'note', ''); r.replaceChildren(note); let k = 66 - need.length;
+    note.textContent = `Descargando el texto de la Biblia… ${k} de 66 libros`;
+    await pool(need.map(x => x.b), 6, async n => { await ensureText(n); if (my === TS) note.textContent = `Descargando el texto de la Biblia… ${++k} de 66 libros`; });
+    if (my !== TS) return;
+  }
+  const hits = []; let total = 0;
+  for (const bk of S.books) { const t = S.text.get(bk.b); if (!t || !t.length) continue; let nt = S.nText.get(bk.b); if (!nt) S.nText.set(bk.b, nt = t.map(ch => ch.map(norm)));
+    for (let c = 0; c < nt.length; c++) for (let v = 0; v < nt[c].length; v++) if (words.every(w => nt[c][v].includes(w))) { total++; if (hits.length < 400) hits.push([vid(bk.b, c + 1, v + 1), t[c][v]]); } }
+  r.replaceChildren(); rhead(r, total === 1 ? `1 versículo contiene «${q}».` : total ? `${fmt(total)} versículos contienen «${q}».` : `Ningún versículo contiene «${q}».`);
+  const re = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const mark = tx => { /* resalta las palabras buscadas sin insertar HTML: se comparan posiciones en el texto normalizado */
+    const n = norm(tx), f = document.createDocumentFragment(); let last = 0, m; re.lastIndex = 0;
+    if (n.length !== tx.length) { f.append(tx); return f; }
+    while ((m = re.exec(n))) { if (m.index > last) f.append(tx.slice(last, m.index)); f.append(el('mark', '', tx.slice(m.index, m.index + m[0].length))); last = m.index + m[0].length; if (!m[0].length) re.lastIndex++; }
+    if (last < tx.length) f.append(tx.slice(last)); return f;
+  };
+  let shown = 0; const more = el('button', 'btn', ''); more.type = 'button';
+  const page = () => { hits.slice(shown, shown + 30).forEach(([id, tx]) => { const b = el('button', 'hit'); b.type = 'button'; const sp = el('span'); sp.appendChild(mark(tx)); b.append(el('b', '', refLabel(id)), el('br'), sp); b.onclick = () => { const [bb, c, v] = split(id); setHash(`${S.books[bb - 1].osis}-${c}-${v}`, true); }; r.insertBefore(b, more); }); shown = Math.min(hits.length, shown + 30); more.hidden = shown >= hits.length; more.textContent = `Mostrar más (${fmt(hits.length - shown)}${total > hits.length ? '+' : ''})`; };
+  more.onclick = page; r.appendChild(more); page();
+}
+function goRef(p) {
+  const r = $('#results'), bk = S.books[p.b - 1];
+  if (!p.c) { r.replaceChildren(); setHash(bk.osis, true); return true; }
+  if (p.c > bk.ch.length) { r.replaceChildren(el('p', 'note', `${bk.name} tiene ${bk.ch.length} capítulos.`)); return true; }
+  if (!p.v) { setHash(`${bk.osis}-${p.c}`, true); return true; }
+  if (p.v > bk.ch[p.c - 1]) { r.replaceChildren(el('p', 'note', `${bk.name} ${p.c} tiene ${bk.ch[p.c - 1]} versículos.`)); return true; }
+  r.replaceChildren(); setHash(`${bk.osis}-${p.c}-${p.v}`, true); return true;
 }
 $('#searchForm').addEventListener('submit', e => {
-  e.preventDefault(); const q = $('#q').value.trim(), r = $('#results'); if (!q || !S.books.length) return;
-  const p = parseRef(q);
-  if (p) {
-    const bk = S.books[p.b - 1];
-    if (!p.c) { r.replaceChildren(); focusBook(bk.i); setHash(bk.osis); return; }
-    if (p.c > bk.ch.length) { r.replaceChildren(el('p', 'note', `${bk.name} tiene ${bk.ch.length} capítulos.`)); return; }
-    if (!p.v) { r.replaceChildren(); setHash(`${bk.osis}-${p.c}`); return; }
-    if (p.v > bk.ch[p.c - 1]) { r.replaceChildren(el('p', 'note', `${bk.name} ${p.c} tiene ${bk.ch[p.c - 1]} versículos.`)); return; }
-    r.replaceChildren(); setHash(`${bk.osis}-${p.c}-${p.v}`, true); return;
-  }
-  textSearch(q);
+  e.preventDefault(); const q = $('#q').value.trim(); if (!q || !S.books.length) return;
+  if (AC.act >= 0 && AC.items[AC.act]) { AC.pick(AC.items[AC.act]); return; }
+  AC.close(); const p = parseRef(q); if (p) goRef(p); else textSearch(q);
 });
+/* ---------- autocompletar ---------- */
+const AC = { items: [], act: -1 };
+function bookCands(key) {
+  if (!key) return []; const exact = S.keymap.get(key), out = [];
+  if (exact) out.push(exact);
+  S.books.forEach(bk => { if (out.length >= 6 || out.includes(bk.b)) return; const ks = [norm(bk.name).replace(/\s/g, ''), norm(bk.abbr).replace(/\s/g, '')].concat((AL[bk.i] || '').split(' ')); if (ks.some(k => k && k.startsWith(key))) out.push(bk.b); });
+  return out;
+}
+AC.build = q => {
+  const s = norm(q).replace(/[.,;]/g, ' ').replace(/\s*:\s*/g, ' ').replace(/\s+/g, ' ').trim(), items = [];
+  const m = s.match(/^([123])?\s*([a-z]*)\s*(\d+)?\s*(\d+)?$/);
+  if (m && (m[2] || m[1])) {
+    const cands = bookCands((m[1] || '') + m[2]), c = m[3] ? +m[3] : 0, v = m[4] ? +m[4] : 0;
+    cands.forEach(b => { const bk = S.books[b - 1];
+      if (c && v) { if (c <= bk.ch.length && v <= bk.ch[c - 1]) items.push({ kind: 'v', b, c, v, label: `${bk.name} ${c}:${v}`, sub: verseTxt(vid(b, c, v)) || '' }); }
+      else if (c) { if (c <= bk.ch.length) items.push({ kind: 'c', b, c, label: `${bk.name} ${c}`, sub: `${bk.ch[c - 1]} versículos` }); }
+      else items.push({ kind: 'b', b, label: bk.name, sub: `${bk.ch.length} capítulos · ${bk.genre}` });
+    });
+  }
+  if (/[a-zñ]{3,}/i.test(s) && !(m && m[3])) items.push({ kind: 't', label: `Buscar «${q.trim()}» en el texto`, sub: 'Toda la Biblia' });
+  return items.slice(0, 7);
+};
+AC.render = () => {
+  const ul = $('#sugg'), q = $('#q'); ul.replaceChildren();
+  AC.items.forEach((it, i) => { const li = el('li'); li.id = 'sg' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === AC.act); if (it.kind === 'v') li.className = 'serif';
+    li.append(el('b', '', it.label), el('span', '', it.sub)); li.onmousedown = e => { e.preventDefault(); AC.pick(it); }; ul.appendChild(li); });
+  const open = AC.items.length > 0; ul.hidden = !open; q.setAttribute('aria-expanded', open);
+  if (AC.act >= 0) q.setAttribute('aria-activedescendant', 'sg' + AC.act); else q.removeAttribute('aria-activedescendant');
+  const a = AC.act >= 0 && ul.children[AC.act]; if (a) a.scrollIntoView({ block: 'nearest' });
+};
+AC.close = () => { AC.items = []; AC.act = -1; AC.render(); };
+AC.pick = it => {
+  const q = $('#q'); AC.close();
+  if (it.kind === 't') { textSearch(q.value.trim()); return; }
+  q.value = it.label; goRef({ b: it.b, c: it.c || 0, v: it.v || 0 });
+};
+$('#q').addEventListener('input', () => {
+  const q = $('#q').value; if (!S.books.length || !q.trim()) { AC.close(); return; }
+  AC.items = AC.build(q); AC.act = AC.items.length && AC.items[0].kind !== 't' ? 0 : -1; AC.render();
+  const v = AC.items.find(it => it.kind === 'v' && !it.sub); if (v) ensureText(v.b).then(() => { if ($('#q').value === q) { AC.items = AC.build(q); AC.render(); } });
+});
+$('#q').addEventListener('keydown', e => {
+  if ($('#sugg').hidden) return; const n = AC.items.length;
+  if (e.key === 'ArrowDown') { e.preventDefault(); AC.act = (AC.act + 1) % n; AC.render(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); AC.act = AC.act <= 0 ? n - 1 : AC.act - 1; AC.render(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); AC.close(); }
+});
+$('#q').addEventListener('blur', () => setTimeout(() => AC.close(), 120));
 function renderMeta() {
   const m = S.meta; if (!m) return; const lc = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : '';
   const c = $('#credits'); c.replaceChildren(`Texto: ${m.text.name} (${lc(m.text.license)}). Referencias: OpenBible.info (${m.refs.license}), derivadas del Treasury of Scripture Knowledge. `);
@@ -1049,9 +1267,10 @@ async function init() {
   try { [refs, ok] = await Promise.all([pr, d3p]); } catch (e) { L.className = 'loader mini err'; $('#loadMsg').textContent = 'No se pudieron cargar las referencias: ' + e.message; $('#loadNote').textContent = 'El panorama sigue disponible.'; return; }
   indexRefs(refs); L.hidden = true;
   if (!ok) { $('#gEmptyMsg').textContent = 'No se pudo cargar la librería de grafos (d3). El panorama sigue disponible.'; return; }
-  gInit(); examples(); $('#gEmptyMsg').textContent = 'Elige un versículo para ver su red.';
+  gInit(); examples(); $('#gEmptyMsg').textContent = 'Busca un versículo o toca un ejemplo para ver su red.';
   if (S.pending) { const [id, o] = S.pending; S.pending = null; openVerse(id, o); }
-  if (location.hash.length > 1) route(); if (!G.cur) { const d = S.out.has(43003016) ? 43003016 : [...S.out.keys()][0]; if (d) openVerse(d, { hash: false }); }
+  if (location.hash.length > 1) route(false); else updSel();
+  OV.actKey = ''; setAct(); updSel();
 }
 $('#moreBtn').onclick = () => { if (!G.center) return; G.shown += 24; addRefs(G.center, G.list.slice(0, G.shown)); ripple(G.center, true); gUpdate({ alpha: .35 }); renderPanel(); scheduleFit(() => G.nodes, 900); };
 $('#resetBtn').onclick = () => { if (!G.ready) return; G.userZoom = false; gFit(G.nodes); };
@@ -1060,7 +1279,7 @@ $('#gIn').onclick = () => gZoom(1.5); $('#gOut').onclick = () => gZoom(1 / 1.5);
 $('#selCenter').onclick = () => { const n = G.nm.get(G.sel); if (n) openVerse(n.vid, { open: true }); };
 $('#selExpand').onclick = () => { const n = G.nm.get(G.sel); if (n) expandNode(n, 10); };
 $('#sheetBtn').onclick = () => { const o = $('#panel').classList.toggle('open'); $('#sheetBtn').setAttribute('aria-expanded', o); };
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === S.myHash) { S.myHash = null; return; } if (S.books.length) route(); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === S.myHash) { S.myHash = null; return; } if (!S.books.length) return; if (!h) clearSel(); else route(); });
 const tbtn = $('#themeBtn'), tn = { '': 'automático', light: 'claro', dark: 'oscuro' };
 tbtn.onclick = () => { const c = root.dataset.theme || '', n = c === '' ? 'light' : c === 'light' ? 'dark' : ''; if (n) root.dataset.theme = n; else delete root.dataset.theme; tbtn.textContent = 'Tema: ' + tn[n]; };
 const retheme = () => { if (OV.ready) { themeCols(); drawMini(); startBuild(false); } };

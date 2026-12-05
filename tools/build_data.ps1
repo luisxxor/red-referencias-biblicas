@@ -15,7 +15,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 $inv = [Globalization.CultureInfo]::InvariantCulture
 
 # osis | usfm | nombre | abbr | t | genre
-$gP='Pentateuco'; $gH='Históricos'; $gPo='Poéticos'; $gPM='Profetas mayores'; $gPm='Profetas menores'
+$gP='Pentateuco'; $gH='Históricos'; $gPo='Poéticos'; $gPMay='Profetas mayores'; $gPMen='Profetas menores'
 $gE='Evangelios'; $gA='Hechos'; $gEP='Epístolas paulinas'; $gEG='Epístolas generales'; $gAp='Apocalipsis'
 $BK = @(
  @('Gen','GEN','Génesis','Gn','AT',$gP), @('Exod','EXO','Éxodo','Ex','AT',$gP), @('Lev','LEV','Levítico','Lv','AT',$gP),
@@ -27,12 +27,12 @@ $BK = @(
  @('Ezra','EZR','Esdras','Esd','AT',$gH), @('Neh','NEH','Nehemías','Neh','AT',$gH), @('Esth','EST','Ester','Est','AT',$gH),
  @('Job','JOB','Job','Job','AT',$gPo), @('Ps','PSA','Salmos','Sal','AT',$gPo), @('Prov','PRO','Proverbios','Pr','AT',$gPo),
  @('Eccl','ECC','Eclesiastés','Ec','AT',$gPo), @('Song','SNG','Cantares','Cnt','AT',$gPo),
- @('Isa','ISA','Isaías','Is','AT',$gPM), @('Jer','JER','Jeremías','Jer','AT',$gPM), @('Lam','LAM','Lamentaciones','Lm','AT',$gPM),
- @('Ezek','EZK','Ezequiel','Ez','AT',$gPM), @('Dan','DAN','Daniel','Dn','AT',$gPM),
- @('Hos','HOS','Oseas','Os','AT',$gPm), @('Joel','JOL','Joel','Jl','AT',$gPm), @('Amos','AMO','Amós','Am','AT',$gPm),
- @('Obad','OBA','Abdías','Abd','AT',$gPm), @('Jonah','JON','Jonás','Jon','AT',$gPm), @('Mic','MIC','Miqueas','Miq','AT',$gPm),
- @('Nah','NAM','Nahúm','Nah','AT',$gPm), @('Hab','HAB','Habacuc','Hab','AT',$gPm), @('Zeph','ZEP','Sofonías','Sof','AT',$gPm),
- @('Hag','HAG','Hageo','Hag','AT',$gPm), @('Zech','ZEC','Zacarías','Zac','AT',$gPm), @('Mal','MAL','Malaquías','Mal','AT',$gPm),
+ @('Isa','ISA','Isaías','Is','AT',$gPMay), @('Jer','JER','Jeremías','Jer','AT',$gPMay), @('Lam','LAM','Lamentaciones','Lm','AT',$gPMay),
+ @('Ezek','EZK','Ezequiel','Ez','AT',$gPMay), @('Dan','DAN','Daniel','Dn','AT',$gPMay),
+ @('Hos','HOS','Oseas','Os','AT',$gPMen), @('Joel','JOL','Joel','Jl','AT',$gPMen), @('Amos','AMO','Amós','Am','AT',$gPMen),
+ @('Obad','OBA','Abdías','Abd','AT',$gPMen), @('Jonah','JON','Jonás','Jon','AT',$gPMen), @('Mic','MIC','Miqueas','Miq','AT',$gPMen),
+ @('Nah','NAM','Nahúm','Nah','AT',$gPMen), @('Hab','HAB','Habacuc','Hab','AT',$gPMen), @('Zeph','ZEP','Sofonías','Sof','AT',$gPMen),
+ @('Hag','HAG','Hageo','Hag','AT',$gPMen), @('Zech','ZEC','Zacarías','Zac','AT',$gPMen), @('Mal','MAL','Malaquías','Mal','AT',$gPMen),
  @('Matt','MAT','Mateo','Mt','NT',$gE), @('Mark','MRK','Marcos','Mr','NT',$gE), @('Luke','LUK','Lucas','Lc','NT',$gE), @('John','JHN','Juan','Jn','NT',$gE),
  @('Acts','ACT','Hechos','Hch','NT',$gA),
  @('Rom','ROM','Romanos','Ro','NT',$gEP), @('1Cor','1CO','1 Corintios','1Co','NT',$gEP), @('2Cor','2CO','2 Corintios','2Co','NT',$gEP),
